@@ -1,0 +1,138 @@
+' --- Setup Window ---
+  GraphicsWindow.Width = 600
+  GraphicsWindow.Height = 400
+  GraphicsWindow.Title = "Transformer: Final Impact"
+  GraphicsWindow.BackgroundColor = "LightBlue"
+
+  ' --- Draw Environment ---
+  GraphicsWindow.BrushColor = "Yellow"
+  GraphicsWindow.FillEllipse(500, 30, 60, 60)
+  GraphicsWindow.BrushColor = "Green"
+  GraphicsWindow.FillRectangle(0, 340, 600, 60)
+  GraphicsWindow.BrushColor = "White"
+  For i = 0 To 600 Step 60
+    GraphicsWindow.FillRectangle(i, 365, 30, 5)
+  EndFor
+
+  ' --- Draw Twin Buildings at the END of the screen ---
+  GraphicsWindow.BrushColor = "Gray"
+  ' Building 1
+  GraphicsWindow.FillRectangle(480, 150, 60, 190)
+  ' Building 2
+  GraphicsWindow.FillRectangle(560, 150, 60, 190)
+
+  ' Windows for the buildings
+  GraphicsWindow.BrushColor = "LightYellow"
+  For row = 160 To 330 Step 30
+    GraphicsWindow.FillRectangle(490, row, 10, 15)
+    GraphicsWindow.FillRectangle(510, row, 10, 15)
+    GraphicsWindow.FillRectangle(570, row, 10, 15)
+    GraphicsWindow.FillRectangle(590, row, 10, 15)
+  EndFor
+
+  ' --- Create the Transformer Parts ---
+  GraphicsWindow.BrushColor = "Red"
+  body = Shapes.AddRectangle(100, 40)
+  GraphicsWindow.BrushColor = "DarkRed"
+  cabin = Shapes.AddRectangle(50, 30)
+  GraphicsWindow.BrushColor = "Black"
+  wheel1 = Shapes.AddEllipse(25, 25)
+  wheel2 = Shapes.AddEllipse(25, 25)
+
+  ' Animation Variables
+  x = -150
+  speed = 4
+  isRobot = "False"
+  hasExploded = "False"
+
+  ' --- Main Loop ---
+  While "True"
+    If hasExploded = "False" Then
+      If isRobot = "False" Then
+        ' CAR MODE
+        Shapes.Move(body, x, 290)
+        Shapes.Move(cabin, x + 25, 260)
+        Shapes.Move(wheel1, x + 15, 315)
+        Shapes.Move(wheel2, x + 65, 315)
+
+        ' Transform halfway
+        If x >= 200 Then
+          isRobot = "True"
+          ' Brief transformation animation
+          For j = 290 To 240 Step -20
+            Shapes.Move(body, x, j)
+            Program.Delay(50)
+          EndFor
+        EndIf
+      Else
+        ' ROBOT MODE
+        Shapes.Move(body, x, 240)
+        Shapes.Move(cabin, x + 25, 210)
+        Shapes.Move(wheel1, x - 20, 250)
+        Shapes.Move(wheel2, x + 100, 250)
+      EndIf
+
+      x = x + speed
+
+      ' --- CONTACT DETECTION ---
+      ' Check if the front of the car/robot hits the first building (x=480)
+      If x + 100 >= 480 Then
+        hasExploded = "True"
+
+        ' 1. Remove the car parts
+        Shapes.Remove(body)
+        Shapes.Remove(cabin)
+        Shapes.Remove(wheel1)
+        Shapes.Remove(wheel2)
+
+        ' 2. Create Explosion Effect
+        ' Create several circles of different colors at the impact point
+        explosionColors[1] = "Yellow"
+        explosionColors[2] = "Orange"
+        explosionColors[3] = "Red"
+
+        For i = 1 To 15
+          GraphicsWindow.BrushColor = explosionColors[Math.GetRandomNumber(3)]
+          ' Draw random circles around the impact zone
+          radius = Math.GetRandomNumber(40)
+          offX = Math.GetRandomNumber(60) - 30
+          offY = Math.GetRandomNumber(60) - 30
+          GraphicsWindow.FillEllipse(x + 50 + offX, 280 + offY, radius, radius)
+          Program.Delay(50)
+        EndFor
+
+        ' 3. Wait then reset the game
+        Program.Delay(1000)
+
+        ' Clear explosion (simplest way is to redraw the background)
+        GraphicsWindow.BackgroundColor = "LightBlue"
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FillEllipse(500, 30, 60, 60)
+        GraphicsWindow.BrushColor = "Green"
+        GraphicsWindow.FillRectangle(0, 340, 600, 60)
+        ' Redraw buildings and road marks
+        GraphicsWindow.BrushColor = "Gray"
+        GraphicsWindow.FillRectangle(480, 150, 60, 190)
+        GraphicsWindow.FillRectangle(560, 150, 60, 190)
+        GraphicsWindow.BrushColor = "White"
+        For i = 0 To 600 Step 60
+          GraphicsWindow.FillRectangle(i, 365, 30, 5)
+        EndFor
+
+        ' Re-create the car for the next run
+        GraphicsWindow.BrushColor = "Red"
+        body = Shapes.AddRectangle(100, 40)
+        GraphicsWindow.BrushColor = "DarkRed"
+        cabin = Shapes.AddRectangle(50, 30)
+        GraphicsWindow.BrushColor = "Black"
+        wheel1 = Shapes.AddEllipse(25, 25)
+        wheel2 = Shapes.AddEllipse(25, 25)
+
+        x = -150
+        isRobot = "False"
+        hasExploded = "False"
+      EndIf
+    EndIf
+
+    Program.Delay(30)
+  EndWhile

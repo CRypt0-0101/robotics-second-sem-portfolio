@@ -1,0 +1,41 @@
+GraphicsWindow.Width = 500
+GraphicsWindow.Height = 400
+GraphicsWindow.Title = "Color Animation"
+
+' Initialize position
+x = 200
+y = 150
+
+While "True"
+  ' Switch to Red
+  GraphicsWindow.BrushColor = "Red"
+  newCircle = Shapes.AddEllipse(100, 100)
+  Shapes.Move(newCircle, x, y)
+  Shapes.Remove(circle)
+  circle = newCircle
+  Program.Delay(500)
+
+  ' Switch to Blue
+  GraphicsWindow.BrushColor = "Blue"
+  newCircle = Shapes.AddEllipse(100, 100)
+  Shapes.Move(newCircle, x, y)
+  Shapes.Remove(circle)
+  circle = newCircle
+  Program.Delay(500)
+
+  ' Switch to Green
+  GraphicsWindow.BrushColor = "Green"
+  newCircle = Shapes.AddEllipse(100, 100)
+  Shapes.Move(newCircle, x, y)
+  Shapes.Remove(circle)
+  circle = newCircle
+  Program.Delay(500)
+
+  ' Switch to Yellow
+  GraphicsWindow.BrushColor = "Yellow"
+  newCircle = Shapes.AddEllipse(100, 100)
+  Shapes.Move(newCircle, x, y)
+  Shapes.Remove(circle)
+  circle = newCircle
+  Program.Delay(500)
+EndWhile
