@@ -1,96 +1,55 @@
-Robotics Portfolio
+Robotics Semester Portfolio
 
-A digital record of my activities, projects, experiments, programming work, and learning progress throughout the Robotics course.
+A digital archive of my activities, programming work, practical outputs, and learning progress throughout the Robotics course.
 
 ---
 
 Overview
 
-This repository serves as my semester portfolio for Robotics. It documents the work I completed throughout the semester, including classroom activities, programming exercises, experiments, projects, technical documentation, and personal reflections.
+This repository serves as my digital portfolio for the Robotics course during the academic year 2026–2027. It contains a collection of activities, programming files, photographs, and other outputs completed throughout the semester.
 
-Rather than serving solely as a collection of finished outputs, this portfolio also records the processes behind them — the concepts applied, problems encountered, solutions explored, and knowledge acquired.
+The repository is organized to provide a structured record of the work undertaken, documenting the practical application of concepts, the development of programs, and the outputs produced during the course.
 
 Contents
 
-- "Activities" (./activities/README.md)
-- "Projects" (./projects/)
-- "Experiments" (./experiments/README.md)
-- "Programming" (./code/)
-- "Technical Documentation" (./documentation/)
-- "Reflections" (./reflections/README.md)
-- "Resources and References" (./resources/references.md)
-
----
-
-Semester Overview
-
-Category| Description
-Course| Robotics
-Academic Year| 2026–2027
-Semester| [Semester]
-Institution| [School Name]
-Student| [Your Name]
-Instructor| [Instructor Name]
-
----
-
-Learning Objectives
-
-Throughout this semester, I aimed to develop my understanding of robotics through practical application, programming, experimentation, and technical problem-solving.
-
-The portfolio documents my progression in areas such as:
-
-- Robotics programming and logic
-- Electronics and hardware fundamentals
-- Sensors and actuators
-- Problem-solving and debugging
-- Technical documentation
-- Practical application of classroom concepts
+Directory| Description
+""activities/"" (./activities/README.md)| Classroom activities, exercises, and practical tasks
+""projects/"" (./projects/README.md)| Major projects and developed outputs
+""reflections/"" (./reflections/final-reflection.md)| Reflection on learning progress and experiences
+""resources/"" (./resources/references.md)| References and supplementary materials
 
 ---
 
 Activities
 
-A collection of classroom activities, exercises, and tasks completed throughout the semester.
+A collection of activities and exercises completed throughout the semester. Each entry contains relevant documentation, source code, and photographs where applicable.
 
-"View Activities" (./activities/README.md)
+"Explore Activities →" (./activities/README.md)
 
 Projects
 
-A record of major projects, including their design, implementation, programming, documentation, and results.
+A record of projects developed throughout the Robotics course, including their associated source code, images, and brief descriptions.
 
-"View Projects" (./projects/)
+"Explore Projects →" (./projects/README.md)
 
-Experiments
+Reflection
 
-Documentation of experimental tests, observations, results, and technical investigations.
+An evaluation of my experiences throughout the semester, including the concepts learned, challenges encountered, and areas for further development.
 
-"View Experiments" (./experiments/README.md)
+"Read Reflection →" (./reflections/final-reflection.md)
 
-Programming
+Resources
 
-A collection of programming exercises, scripts, Arduino sketches, and other robotics-related code.
+Supplementary references, documentation, and materials relevant to the activities and projects contained in this repository.
 
-"View Programming Files" (./code/)
-
-Technical Documentation
-
-Notes, schematics, technical explanations, troubleshooting records, and documentation of relevant robotics concepts.
-
-"View Documentation" (./documentation/)
-
-Reflections
-
-An evaluation of my learning progress, challenges, observations, and development throughout the semester.
-
-"View Reflections" (./reflections/README.md)
+"View Resources →" (./resources/references.md)
 
 ---
 
-Conclusion
+About This Portfolio
 
-This portfolio represents the documented progression of my work in Robotics throughout the semester. Each activity, experiment, and project provides an opportunity to apply theoretical concepts, evaluate practical outcomes, and develop a deeper understanding of the systems involved.
+This repository is intended to serve as a record of my work throughout the Robotics course, documenting not only the outputs produced but also the practical application of programming, technical concepts, and problem-solving.
 
 ---
 
-Maintained as a semester portfolio for the Robotics course.
+Robotics | Academic Year 2026–2027
