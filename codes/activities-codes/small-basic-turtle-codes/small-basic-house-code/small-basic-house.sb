@@ -1,0 +1,33 @@
+Turtle.Show()
+Turtle.Speed = 8
+
+' 1. Square base
+For i = 1 To 4
+  Turtle.Move(100)
+  Turtle.Turn(90)
+EndFor
+
+' 2. Move to the top-left corner for the roof
+Turtle.Move(100)
+
+' 3. Roof (using 70.71 so the corners meet cleanly)
+Turtle.Turn(45)
+Turtle.Move(70.71)
+Turtle.Turn(90)
+Turtle.Move(70.71)
+
+' 4. Move to the bottom-left to start the door
+Turtle.Turn(45)
+Turtle.Move(100)
+Turtle.Turn(90)
+Turtle.Move(35)
+
+' 5. Draw the door (30 wide, 50 tall)
+Turtle.Turn(90)
+Turtle.Move(50)
+Turtle.Turn(90)
+Turtle.Move(30)
+Turtle.Turn(90)
+Turtle.Move(50)
+
+Turtle.Hide()

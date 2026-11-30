@@ -1,0 +1,51 @@
+' Bouncing Ball in Small Basic
+GraphicsWindow.Title = "Bouncing Ball"
+GraphicsWindow.Width = 800
+GraphicsWindow.Height = 600
+GraphicsWindow.BackgroundColor = "LightBlue"
+
+' Ball properties
+ballRadius = 20
+ballX = GraphicsWindow.Width / 2
+ballY = GraphicsWindow.Height / 2
+ballDX = 4   ' Horizontal speed
+ballDY = 3   ' Vertical speed
+gravity = 0.2 ' Gravity effect
+
+' Draw the ball
+ball = Shapes.AddEllipse(ballRadius * 2, ballRadius * 2)
+Shapes.SetFillColor(ball, "Red")
+Shapes.Move(ball, ballX - ballRadius, ballY - ballRadius)
+
+While ("True")
+  ' Apply gravity
+  ballDY = ballDY + gravity
+
+  ' Update position
+  ballX = ballX + ballDX
+  ballY = ballY + ballDY
+
+  ' Collision with left/right walls
+  If (ballX - ballRadius < 0) Then
+    ballX = ballRadius
+    ballDX = -ballDX
+  ElseIf (ballX + ballRadius > GraphicsWindow.Width) Then
+    ballX = GraphicsWindow.Width - ballRadius
+    ballDX = -ballDX
+  EndIf
+
+  ' Collision with top/bottom walls
+  If (ballY - ballRadius < 0) Then
+    ballY = ballRadius
+    ballDY = -ballDY
+  ElseIf (ballY + ballRadius > GraphicsWindow.Height) Then
+    ballY = GraphicsWindow.Height - ballRadius
+    ballDY = -ballDY * 0.9 ' Slight energy loss
+  EndIf
+
+  ' Move the ball shape
+  Shapes.Move(ball, ballX - ballRadius, ballY - ballRadius)
+
+  ' Small delay for smooth animation
+  Program.Delay(10)
+EndWhile

@@ -1,0 +1,5 @@
+Turtle.Show()
+For i = 1 To 3
+  Turtle.Move(120)
+  Turtle.Turn(120)
+EndFor

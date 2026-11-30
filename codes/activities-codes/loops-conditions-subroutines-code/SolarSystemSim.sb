@@ -1,0 +1,320 @@
+' Solar System Orbit Simulator
+' Purpose: Educational simulation demonstrating Loops, Conditions, and Subroutines.
+'
+' CONTROLS: UP/DOWN: Speed, SPACE: Pause, 1-8: Planet Info, R: Reset, ESC: Quit
+
+sun_x = 450
+sun_y = 350
+TIME_STEP = 0.01
+MAX_PLANETS = 8
+NUM_ASTEROIDS = 40
+sim_running = "True"
+sim_paused = "False"
+sim_speed = 1.0
+sim_selected = 0
+sim_years = 0
+sim_comet_active = "False"
+
+InitWindow()
+InitPlanets()
+InitAsteroids()
+DrawStars()
+DrawSun()
+GraphicsWindow.KeyDown = OnKeyDown
+
+While sim_running = "True"
+  If sim_paused = "False" Then
+    UpdatePlanets()
+    UpdateMoon()
+    UpdateAsteroids()
+    UpdateComet()
+    If Math.GetRandomNumber(1000) < 1 Then
+      SpawnComet()
+    EndIf
+    sim_years = sim_years + (TIME_STEP * sim_speed)
+  EndIf
+  ShowHUD()
+  If sim_selected > 0 Then
+    ShowPlanetInfo()
+  EndIf
+  Program.Delay(20)
+EndWhile
+
+Sub InitWindow
+  GraphicsWindow.Title = "Solar System Orbit Simulator"
+  GraphicsWindow.Width = 900
+  GraphicsWindow.Height = 700
+  GraphicsWindow.BackgroundColor = "Black"
+  ' FIX: Set a larger, clearer font for the entire window to fix blurry numbers
+  GraphicsWindow.FontSize = 14
+  GraphicsWindow.FontName = "Arial"
+EndSub
+
+Sub InitPlanets
+  planet_name[1] = "Mercury"
+  planet_dist[1] = 60
+  planet_size[1] = 4
+  planet_color[1] = "Gray"
+  planet_speed[1] = 0.047
+  planet_fact[1] = "Smallest planet."
+  planet_name[2] = "Venus"
+  planet_dist[2] = 90
+  planet_size[2] = 7
+  planet_color[2] = "Orange"
+  planet_speed[2] = 0.035
+  planet_fact[2] = "Hottest planet."
+  planet_name[3] = "Earth"
+  planet_dist[3] = 130
+  planet_size[3] = 8
+  planet_color[3] = "Blue"
+  planet_speed[3] = 0.029
+  planet_fact[3] = "Only life known."
+  planet_name[4] = "Mars"
+  planet_dist[4] = 170
+  planet_size[4] = 6
+  planet_color[4] = "Red"
+  planet_speed[4] = 0.024
+  planet_fact[4] = "The Red Planet."
+  planet_name[5] = "Jupiter"
+  planet_dist[5] = 240
+  planet_size[5] = 18
+  planet_color[5] = "Brown"
+  planet_speed[5] = 0.013
+  planet_fact[5] = "Largest planet."
+  planet_name[6] = "Saturn"
+  planet_dist[6] = 310
+  planet_size[6] = 15
+  planet_color[6] = "Gold"
+  planet_speed[6] = 0.009
+  planet_fact[6] = "Ring system."
+  planet_name[7] = "Uranus"
+  planet_dist[7] = 360
+  planet_size[7] = 11
+  planet_color[7] = "LightBlue"
+  planet_speed[7] = 0.006
+  planet_fact[7] = "Rotates sideways."
+  planet_name[8] = "Neptune"
+  planet_dist[8] = 410
+  planet_size[8] = 10
+  planet_color[8] = "DarkBlue"
+  planet_speed[8] = 0.005
+  planet_fact[8] = "Windiest planet."
+  For i = 1 To MAX_PLANETS
+    planet_angle[i] = Math.GetRandomNumber(628) / 100
+    GraphicsWindow.BrushColor = planet_color[i]
+    planet_shape[i] = Shapes.AddEllipse(planet_size[i], planet_size[i])
+    ' ADD: Planet identifiers (Numbers 1-8 next to planets)
+    ' These will be updated in UpdatePlanets
+  EndFor
+EndSub
+
+Sub InitAsteroids
+  For i = 1 To NUM_ASTEROIDS
+    ast_dist[i] = 180 + Math.GetRandomNumber(50)
+    ast_angle[i] = Math.GetRandomNumber(628) / 100
+    ast_speed[i] = 0.01 + (Math.GetRandomNumber(10) / 1000)
+    GraphicsWindow.BrushColor = "LightGray"
+    ast_shape[i] = Shapes.AddEllipse(2, 2)
+  EndFor
+EndSub
+
+Sub DrawSun
+  GraphicsWindow.BrushColor = "Yellow"
+  sun_glow = Shapes.AddEllipse(60, 60)
+  Shapes.Move(sun_glow, sun_x - 30, sun_y - 30)
+  GraphicsWindow.BrushColor = "Orange"
+  sun_shape = Shapes.AddEllipse(40, 40)
+  Shapes.Move(sun_shape, sun_x - 20, sun_y - 20)
+EndSub
+
+Sub DrawOrbitRings
+EndSub
+
+Sub DrawStars
+  GraphicsWindow.BrushColor = "White"
+  For x = 0 To 800 Step 100
+    For y = 0 To 600 Step 100
+      For s = 1 To 5
+        star_x = x + Math.GetRandomNumber(100)
+        star_y = y + Math.GetRandomNumber(100)
+        star_s = Shapes.AddEllipse(1, 1)
+        Shapes.Move(star_s, star_x, star_y)
+      EndFor
+    EndFor
+  EndFor
+EndSub
+
+Sub UpdatePlanets
+  For i = 1 To MAX_PLANETS
+    planet_angle[i] = planet_angle[i] + (planet_speed[i] * sim_speed)
+    If planet_angle[i] > 6.283 Then
+      planet_angle[i] = planet_angle[i] - 6.283
+    EndIf
+    px = sun_x + planet_dist[i] * Math.Cos(planet_angle[i])
+    py = sun_y + planet_dist[i] * Math.SIn(planet_angle[i])
+    Shapes.Move(planet_shape[i], px - planet_size[i]/2, py - planet_size[i]/2)
+
+    ' ADD: Planet Identifiers (Numbers)
+    ' We use a simple trick: draw the number as text.
+    ' Since we can't "move" text easily, we'll clear and redraw the labels in ShowHUD
+
+    If i = 3 Then
+      earth_x = px
+      earth_y = py
+    EndIf
+  EndFor
+EndSub
+
+Sub UpdateMoon
+  If moon_shape = "" Then
+    GraphicsWindow.BrushColor = "Silver"
+    moon_shape = Shapes.AddEllipse(3, 3)
+  EndIf
+  moon_angle = moon_angle + (0.1 * sim_speed)
+  If moon_angle > 6.283 Then
+    moon_angle = moon_angle - 6.283
+  EndIf
+  mx = earth_x + 15 * Math.Cos(moon_angle)
+  my = earth_y + 15 * Math.SIn(moon_angle)
+  Shapes.Move(moon_shape, mx - 1, my - 1)
+EndSub
+
+Sub UpdateAsteroids
+  For i = 1 To NUM_ASTEROIDS
+    ast_angle[i] = ast_angle[i] + (ast_speed[i] * sim_speed)
+    If ast_angle[i] > 6.283 Then
+      ast_angle[i] = ast_angle[i] - 6.283
+    EndIf
+    ax = sun_x + ast_dist[i] * Math.Cos(ast_angle[i])
+    ay = sun_y + ast_dist[i] * Math.SIn(ast_angle[i])
+    Shapes.Move(ast_shape[i], ax - 1, ay - 1)
+  EndFor
+EndSub
+
+Sub SpawnComet
+  sim_comet_active = "True"
+  sim_comet_x = -50
+  sim_comet_y = Math.GetRandomNumber(600)
+  GraphicsWindow.BrushColor = "Cyan"
+  comet_shape = Shapes.AddEllipse(4, 2)
+  GraphicsWindow.BrushColor = "White"
+  GraphicsWindow.DrawText(10, 650, "Comet incoming!")
+EndSub
+
+Sub UpdateComet
+  If sim_comet_active = "True" Then
+    sim_comet_x = sim_comet_x + (10 * sim_speed)
+    sim_comet_y = sim_comet_y + (2 * sim_speed)
+    Shapes.Move(comet_shape, sim_comet_x, sim_comet_y)
+    If sim_comet_x > 950 Then
+      Shapes.Remove(comet_shape)
+      sim_comet_active = "False"
+    EndIf
+  EndIf
+EndSub
+
+Sub ShowHUD
+  ' FIX: Redraw the screen background area for HUD and labels to prevent text overlapping
+  GraphicsWindow.BrushColor = "Black"
+  GraphicsWindow.FillRectangle(0, 0, 200, 100)
+  GraphicsWindow.FillRectangle(650, 0, 250, 150)
+
+  GraphicsWindow.BrushColor = "White"
+  GraphicsWindow.DrawText(10, 10, "Simulation Years: " + sim_years)
+  GraphicsWindow.DrawText(10, 30, "Time Speed: " + sim_speed + "x")
+  If sim_paused = "True" Then
+    status_text = "STATUS: PAUSED"
+  Else
+    status_text = "STATUS: RUNNING"
+  EndIf
+  GraphicsWindow.DrawText(10, 50, status_text)
+  GraphicsWindow.DrawText(700, 10, "CONTROLS: UP/DN: Speed, SPACE: Pause, 1-8: Info, ESC: Quit")
+
+  ' ADD: Planet Number Indicators
+  ' We draw these in the loop so they follow the planets
+  For i = 1 To MAX_PLANETS
+    ' Re-calculate current position for text
+    px = sun_x + planet_dist[i] * Math.Cos(planet_angle[i])
+    py = sun_y + planet_dist[i] * Math.SIn(planet_angle[i])
+    GraphicsWindow.BrushColor = "White"
+    GraphicsWindow.DrawText(px + 5, py + 5, i)
+  EndFor
+EndSub
+
+Sub ShowPlanetInfo
+  GraphicsWindow.BrushColor = "Black"
+  GraphicsWindow.FillRectangle(680, 200, 220, 150)
+  GraphicsWindow.BrushColor = "Yellow"
+  GraphicsWindow.DrawText(690, 210, "--- PLANET INFO ---")
+  GraphicsWindow.BrushColor = "White"
+  GraphicsWindow.DrawText(690, 230, "Name: " + planet_name[sim_selected])
+  GraphicsWindow.DrawText(690, 250, "Dist: " + planet_dist[sim_selected])
+  If sim_selected = 1 Then
+    info_text = planet_fact[1]
+  ElseIf sim_selected = 2 Then
+    info_text = planet_fact[2]
+  ElseIf sim_selected = 3 Then
+    info_text = planet_fact[3]
+  ElseIf sim_selected = 4 Then
+    info_text = planet_fact[4]
+  ElseIf sim_selected = 5 Then
+    info_text = planet_fact[5]
+  ElseIf sim_selected = 6 Then
+    info_text = planet_fact[6]
+  ElseIf sim_selected = 7 Then
+    info_text = planet_fact[7]
+  Else
+    info_text = planet_fact[8]
+  EndIf
+  GraphicsWindow.DrawText(690, 270, "Fact: " + info_text)
+EndSub
+
+Sub OnKeyDown
+  key = GraphicsWindow.LastKey
+  If key = "Space" Then
+    If sim_paused = "True" Then
+      sim_paused = "False"
+    Else
+      sim_paused = "True"
+    EndIf
+  ElseIf key = "Up" Then
+    sim_speed = sim_speed + 0.1
+    If sim_speed > 10 Then
+      sim_speed = 10
+    EndIf
+  ElseIf key = "Down" Then
+    sim_speed = sim_speed - 0.1
+    If sim_speed < 0.1 Then
+      sim_speed = 0.1
+    EndIf
+  ElseIf key = "R" Then
+    ResetSim()
+  ElseIf key = "Escape" Then
+    sim_running = "False"
+  ElseIf key = "1" Then
+    sim_selected = 1
+  ElseIf key = "2" Then
+    sim_selected = 2
+  ElseIf key = "3" Then
+    sim_selected = 3
+  ElseIf key = "4" Then
+    sim_selected = 4
+  ElseIf key = "5" Then
+    sim_selected = 5
+  ElseIf key = "6" Then
+    sim_selected = 6
+  ElseIf key = "7" Then
+    sim_selected = 7
+  ElseIf key = "8" Then
+    sim_selected = 8
+  EndIf
+EndSub
+
+Sub ResetSim
+  sim_years = 0
+  sim_speed = 1.0
+  sim_selected = 0
+  For i = 1 To MAX_PLANETS
+    planet_angle[i] = Math.GetRandomNumber(628) / 100
+  EndFor
+EndSub

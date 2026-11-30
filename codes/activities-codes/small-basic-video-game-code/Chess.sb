@@ -1,0 +1,395 @@
+GraphicsWindow.Title = "Small Basic Chess"
+GraphicsWindow.Width = 480
+GraphicsWindow.Height = 530
+'GraphicsWindow.CanResize = "False"
+
+colLight = GraphicsWindow.GetColorFromRGB(240, 217, 181)
+colDark = GraphicsWindow.GetColorFromRGB(181, 136, 99)
+colSel = GraphicsWindow.GetColorFromRGB(130, 200, 90)
+colLast = GraphicsWindow.GetColorFromRGB(205, 210, 106)
+colHint = GraphicsWindow.GetColorFromRGB(60, 120, 60)
+colBg = GraphicsWindow.GetColorFromRGB(40, 40, 46)
+colText = GraphicsWindow.GetColorFromRGB(235, 235, 235)
+
+busy = 0
+SetupTables()
+NewGame()
+
+GraphicsWindow.MouseDown = OnClick
+GraphicsWindow.KeyDown = OnKey
+Sub SetupTables
+  val[0] = 0
+  val[1] = 10
+  val[2] = 32
+  val[3] = 33
+  val[4] = 50
+  val[5] = 90
+  val[6] = 1000
+  k = 0
+  For a = -1 To 1
+    For e = -1 To 1
+      If a <> 0 Or e <> 0 Then
+        k = k + 1
+        dirR[k] = a
+        dirC[k] = e
+      EndIf
+    EndFor
+  EndFor
+  k = 0
+  For a = -2 To 2
+    For e = -2 To 2
+      If Math.Abs(a * e) = 2 Then
+        k = k + 1
+        knR[k] = a
+        knC[k] = e
+      EndIf
+    EndFor
+  EndFor
+EndSub
+Sub NewGame
+  For r = 1 To 8
+    For c = 1 To 8
+      bd[r][c] = 0
+    EndFor
+  EndFor
+  For c = 1 To 8
+    t = Text.GetSubText("42356324", c, 1) + 0
+    bd[1][c] = 0 - t
+    bd[2][c] = -1
+    bd[7][c] = 1
+    bd[8][c] = t
+  EndFor
+  selSq = 0
+  lastFrom = 0
+  lastTo = 0
+  over = 0
+  msg = "Your move (White)."
+  gSide = 1
+  gPly = 1
+  GenMoves()
+  DrawBoard()
+EndSub
+
+' ------------------------------------------------------------
+Sub DrawBoard
+  GraphicsWindow.FontName = "Segoe UI Symbol"
+  GraphicsWindow.FontSize = 38
+  For dr = 1 To 8
+    For dc = 1 To 8
+      dx = (dc - 1) * 60
+      dy = (dr - 1) * 60
+      dsq = dr * 10 + dc
+      If dsq = selSq Then
+        GraphicsWindow.BrushColor = colSel
+      ElseIf dsq = lastFrom Or dsq = lastTo Then
+        GraphicsWindow.BrushColor = colLast
+      ElseIf Math.Remainder(dr + dc, 2) = 0 Then
+        GraphicsWindow.BrushColor = colLight
+      Else
+        GraphicsWindow.BrushColor = colDark
+      EndIf
+      GraphicsWindow.FillRectangle(dx, dy, 60, 60)
+
+      dp = bd[dr][dc]
+      If dp > 0 Then
+        GraphicsWindow.BrushColor = "White"
+        GraphicsWindow.DrawText(dx + 8, dy + 6, Text.GetCharacter(9824 - dp))
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.DrawText(dx + 8, dy + 6, Text.GetCharacter(9818 - dp))
+      ElseIf dp < 0 Then
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.DrawText(dx + 8, dy + 6, Text.GetCharacter(9824 + dp))
+      EndIf
+    EndFor
+  EndFor
+  If selSq > 0 Then
+    For di = 1 To cnt[1]
+      If mFrom[1][di] = selSq Then
+        dt = mTo[1][di]
+        hr = Math.Floor(dt / 10)
+        hc = dt - hr * 10
+        GraphicsWindow.BrushColor = colHint
+        If bd[hr][hc] = 0 Then
+          GraphicsWindow.FillEllipse((hc - 1) * 60 + 22, (hr - 1) * 60 + 22, 16, 16)
+        Else
+          GraphicsWindow.FillEllipse((hc - 1) * 60 + 3, (hr - 1) * 60 + 3, 14, 14)
+        EndIf
+      EndIf
+    EndFor
+  EndIf
+  GraphicsWindow.BrushColor = colBg
+  GraphicsWindow.FillRectangle(0, 480, 480, 50)
+  GraphicsWindow.BrushColor = colText
+  GraphicsWindow.FontName = "Segoe UI"
+  GraphicsWindow.FontSize = 15
+  GraphicsWindow.DrawText(10, 487, msg)
+  GraphicsWindow.FontSize = 12
+  GraphicsWindow.DrawText(10, 510, "No check rules: capture the king to win.  N = new game")
+EndSub
+Sub GenMoves
+  cnt[gPly] = 0
+  For gr = 1 To 8
+    For gc = 1 To 8
+      gt = bd[gr][gc] * gSide
+      If gt > 0 Then
+        gFrom = gr * 10 + gc
+        If gt = 1 Then
+          GenPawn()
+        ElseIf gt = 2 Or gt = 6 Then
+          GenJump()
+        Else
+          GenSlide()
+        EndIf
+      EndIf
+    EndFor
+  EndFor
+EndSub
+
+Sub AddMove
+  gn = cnt[gPly] + 1
+  cnt[gPly] = gn
+  mFrom[gPly][gn] = gFrom
+  mTo[gPly][gn] = gTo
+EndSub
+
+Sub GenPawn
+  gdir = 0 - gSide
+  gnr = gr + gdir
+  If gnr >= 1 And gnr <= 8 Then
+    If bd[gnr][gc] = 0 Then
+      gTo = gnr * 10 + gc
+      AddMove()
+      If (gSide = 1 And gr = 7) Or (gSide = -1 And gr = 2) Then
+        If bd[gr + 2 * gdir][gc] = 0 Then
+          gTo = (gr + 2 * gdir) * 10 + gc
+          AddMove()
+        EndIf
+      EndIf
+    EndIf
+    For gs = -1 To 1 Step 2
+      gnc = gc + gs
+      If gnc >= 1 And gnc <= 8 Then
+        If bd[gnr][gnc] * gSide < 0 Then
+          gTo = gnr * 10 + gnc
+          AddMove()
+        EndIf
+      EndIf
+    EndFor
+  EndIf
+EndSub
+
+Sub GenJump
+  For gk = 1 To 8
+    If gt = 2 Then
+      gnr = gr + knR[gk]
+      gnc = gc + knC[gk]
+    Else
+      gnr = gr + dirR[gk]
+      gnc = gc + dirC[gk]
+    EndIf
+    If gnr >= 1 And gnr <= 8 And gnc >= 1 And gnc <= 8 Then
+      If bd[gnr][gnc] * gSide <= 0 Then
+        gTo = gnr * 10 + gnc
+        AddMove()
+      EndIf
+    EndIf
+  EndFor
+EndSub
+
+Sub GenSlide
+  For gk = 1 To 8
+    gdiag = Math.Abs(dirR[gk] * dirC[gk])
+    gok = 0
+    If gt = 5 Then
+      gok = 1
+    ElseIf gt = 3 And gdiag = 1 Then
+      gok = 1
+    ElseIf gt = 4 And gdiag = 0 Then
+      gok = 1
+    EndIf
+    If gok = 1 Then
+      gnr = gr + dirR[gk]
+      gnc = gc + dirC[gk]
+      go = 1
+      While go = 1 And gnr >= 1 And gnr <= 8 And gnc >= 1 And gnc <= 8
+        If bd[gnr][gnc] * gSide > 0 Then
+          go = 0
+        Else
+          gTo = gnr * 10 + gnc
+          AddMove()
+          If bd[gnr][gnc] <> 0 Then
+            go = 0
+          Else
+            gnr = gnr + dirR[gk]
+            gnc = gnc + dirC[gk]
+          EndIf
+        EndIf
+      EndWhile
+    EndIf
+  EndFor
+EndSub
+
+' ------------------------------------------------------------
+' Make / undo one move (mvFrom, mvTo). Only one level of undo is kept.
+Sub DoMove
+  mfr = Math.Floor(mvFrom / 10)
+  mfc = mvFrom - mfr * 10
+  mtr = Math.Floor(mvTo / 10)
+  mtc = mvTo - mtr * 10
+  mvPiece = bd[mfr][mfc]
+  mvCap = bd[mtr][mtc]
+  bd[mtr][mtc] = mvPiece
+  bd[mfr][mfc] = 0
+  mvPromo = 0
+  If (mvPiece = 1 And mtr = 1) Or (mvPiece = -1 And mtr = 8) Then
+    bd[mtr][mtc] = 5 * mvPiece
+    mvPromo = 1
+  EndIf
+EndSub
+
+Sub UndoMove
+  bd[mfr][mfc] = mvPiece
+  bd[mtr][mtc] = mvCap
+EndSub
+Sub AIMove
+  gSide = -1
+  gPly = 2
+  GenMoves()
+  If cnt[2] = 0 Then
+    over = 1
+    msg = "Stalemate - draw. Press N for a new game."
+  Else
+    aiBest = -100000
+    For ai = 1 To cnt[2]
+      mvFrom = mFrom[2][ai]
+      mvTo = mTo[2][ai]
+      DoMove()
+
+      aiScore = val[Math.Abs(mvCap)]
+      If mvPromo = 1 Then
+        aiScore = aiScore + 80
+      EndIf
+      aiType = Math.Abs(mvPiece)
+      If aiType <= 3 Then
+        aiScore = aiScore + (8 - Math.Abs(mtr - 4.5) - Math.Abs(mtc - 4.5)) / 2
+      EndIf
+      If aiType = 6 Then
+        aiScore = aiScore - 3
+      EndIf
+      gSide = 1
+      gPly = 3
+      GenMoves()
+      aiWorst = 0
+      For aj = 1 To cnt[3]
+        at = mTo[3][aj]
+        ar = Math.Floor(at / 10)
+        ac = at - ar * 10
+        av = val[Math.Abs(bd[ar][ac])]
+        If av > aiWorst Then
+          aiWorst = av
+        EndIf
+      EndFor
+
+      aiScore = aiScore - aiWorst + Math.GetRandomNumber(4)
+      UndoMove()
+
+      If aiScore > aiBest Then
+        aiBest = aiScore
+        aiPickFrom = mFrom[2][ai]
+        aiPickTo = mTo[2][ai]
+      EndIf
+    EndFor
+
+    mvFrom = aiPickFrom
+    mvTo = aiPickTo
+    DoMove()
+    lastFrom = mvFrom
+    lastTo = mvTo
+    If Math.Abs(mvCap) = 6 Then
+      over = 1
+      msg = "You lost - the computer captured your king. Press N."
+    Else
+      CheckWarn()
+    EndIf
+  EndIf
+EndSub
+Sub CheckWarn
+  gSide = -1
+  gPly = 3
+  GenMoves()
+  warn = 0
+  For ci = 1 To cnt[3]
+    ct = mTo[3][ci]
+    kr = Math.Floor(ct / 10)
+    kc = ct - kr * 10
+    If bd[kr][kc] = 6 Then
+      warn = 1
+    EndIf
+  EndFor
+  gSide = 1
+  gPly = 1
+  GenMoves()
+  If cnt[1] = 0 Then
+    over = 1
+    msg = "Stalemate - draw. Press N for a new game."
+  ElseIf warn = 1 Then
+    msg = "Check! Your king is under attack."
+  Else
+    msg = "Your move (White)."
+  EndIf
+EndSub
+Sub OnClick
+  If busy = 0 And over = 0 Then
+    busy = 1
+    cc = Math.Floor(GraphicsWindow.MouseX / 60) + 1
+    rr = Math.Floor(GraphicsWindow.MouseY / 60) + 1
+    If cc >= 1 And cc <= 8 And rr >= 1 And rr <= 8 Then
+      HandleClick()
+    EndIf
+    busy = 0
+  EndIf
+EndSub
+
+Sub HandleClick
+  clickSq = rr * 10 + cc
+  moved = 0
+  If selSq > 0 Then
+    For i = 1 To cnt[1]
+      If mFrom[1][i] = selSq And mTo[1][i] = clickSq Then
+        moved = 1
+      EndIf
+    EndFor
+  EndIf
+
+  If moved = 1 Then
+    mvFrom = selSq
+    mvTo = clickSq
+    DoMove()
+    lastFrom = mvFrom
+    lastTo = mvTo
+    selSq = 0
+    If Math.Abs(mvCap) = 6 Then
+      over = 1
+      msg = "You win! You captured the king. Press N for a new game."
+      DrawBoard()
+    Else
+      msg = "Computer is thinking..."
+      DrawBoard()
+      Program.Delay(250)
+      AIMove()
+      DrawBoard()
+    EndIf
+  ElseIf bd[rr][cc] > 0 Then
+    selSq = clickSq
+    DrawBoard()
+  Else
+    selSq = 0
+    DrawBoard()
+  EndIf
+EndSub
+
+Sub OnKey
+  If GraphicsWindow.LastKey = "N" And busy = 0 Then
+    NewGame()
+  EndIf
+EndSub
