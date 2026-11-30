@@ -1,6 +1,6 @@
 Robotics Portfolio
 
-«A digital record of my activities, projects, experiments, programming work, and learning progress throughout the Robotics course.»
+A digital record of my activities, projects, experiments, programming work, and learning progress throughout the Robotics course.
 
 ---
 
