@@ -1,6 +1,6 @@
 # Robotics Second Semester Portfolio
 
-*A digital record of my activities, programming work, assessments, and practical robotics experience throughout the course.*
+*A digital portfolio that contains the records of my activities, programming work, assessments, and practical robotics experience throughout the course.*
 
 ---
 
